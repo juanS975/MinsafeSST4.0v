@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MinSafeSST · Panel SG-SST</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B1628;--azul:#1A4480;--dorado:#E8A020;--doradom:#C88A10;--blanco:#F4F6FA;--gris:#8A96A8;--verde:#1D7A4E;--verde-c:#D6F0E0;--ambar:#FFF3CC;--naranj:#FFE0B2;--rojo-c:#FFCCCC;--azul-c:#DDEEFF;--bg:#F0F2F5;--border:#E2E6ED;--white:#ffffff;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-family:'DM Sans',sans-serif;background:var(--bg);color:#1A1A2E;font-size:14px;}
+.layout{display:grid;grid-template-columns:210px 1fr;grid-template-rows:54px 1fr;min-height:100vh;}
+.topbar{grid-column:1/-1;background:var(--navy);display:flex;align-items:center;padding:0 1.2rem;gap:10px;border-bottom:2px solid var(--dorado);}
+.sidebar{background:var(--white);border-right:1px solid var(--border);padding:.8rem 0;display:flex;flex-direction:column;gap:1px;overflow-y:auto;}
+.main{background:var(--bg);padding:1.2rem;overflow-y:auto;}
+.brand{font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;font-weight:700;color:var(--blanco);}
+.brand span{color:var(--dorado);}
+.top-info{flex:1;font-size:.78rem;color:var(--gris);}
+.top-info strong{color:var(--blanco);}
+.nav-sec{font-size:.6rem;font-weight:500;color:var(--gris);letter-spacing:1.5px;text-transform:uppercase;padding:.5rem 1rem .2rem;}
+.nav-item{display:flex;align-items:center;gap:7px;padding:.5rem 1rem;cursor:pointer;font-size:.8rem;color:#444466;border-left:3px solid transparent;transition:all .15s;position:relative;}
+.nav-item:hover{background:var(--bg);color:var(--azul);}
+.nav-item.active{background:var(--azul-c);color:var(--azul);font-weight:500;border-left-color:var(--azul);}
+.nav-item svg{width:14px;height:14px;opacity:.7;flex-shrink:0;}
+.nav-item.active svg{opacity:1;}
+.page-title{font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;font-weight:700;color:var(--navy);margin-bottom:.1rem;}
+.page-sub{font-size:.75rem;color:var(--gris);margin-bottom:1rem;}
+.panel{display:none;}
+.panel.active{display:block;}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.7rem;margin-bottom:1.2rem;}
+.metric{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:.9rem 1rem;position:relative;overflow:hidden;}
+.metric::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.metric.v::before{background:var(--verde);}
+.metric.d::before{background:var(--dorado);}
+.metric.a::before{background:var(--azul);}
+.metric-val{font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;font-weight:700;color:var(--navy);line-height:1;}
+.metric-lbl{font-size:.68rem;color:var(--gris);margin-top:2px;}
+.card{background:var(--white);border:1px solid var(--border);border-radius:10px;margin-bottom:.8rem;overflow:hidden;}
+.card-h{padding:.7rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:.5rem;}
+.card-t{font-size:.88rem;font-weight:500;color:var(--navy);}
+.notif{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .8rem;border-radius:7px;margin-bottom:.4rem;}
+.notif.inf{background:var(--azul-c);border:1px solid #BFDBFE;}
+.notif.ok{background:var(--verde-c);border:1px solid #A7F3D0;}
+.notif-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.notif.inf .notif-dot{background:var(--azul);}
+.notif.ok .notif-dot{background:var(--verde);}
+.notif-txt{font-size:.76rem;color:#1A1A2E;line-height:1.4;}
+.doc-item{display:flex;align-items:center;gap:.7rem;padding:.55rem 1rem;border-bottom:1px solid var(--border);transition:background .15s;}
+.doc-item:hover{background:var(--bg);}
+.doc-item:last-child{border-bottom:none;}
+.doc-icon{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;flex-shrink:0;}
+.doc-icon.pdf{background:#FEE2E2;color:#991B1B;}
+.doc-icon.word{background:#DBEAFE;color:#1D4ED8;}
+.doc-icon.excel{background:#D1FAE5;color:#065F46;}
+.doc-icon.img{background:#FEF3C7;color:#92400E;}
+.doc-name{flex:1;font-size:.78rem;font-weight:500;color:#1A1A2E;}
+.btn-ver{font-size:.68rem;padding:.25rem .65rem;border-radius:5px;background:var(--azul);color:#fff;border:none;cursor:pointer;text-decoration:none;display:inline-block;}
+.btn-ver:hover{background:#1D5499;}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--dorado);color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;}
+.error-screen{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;text-align:center;}
+.error-screen.show{display:flex;}
+.error-icon{font-size:4rem;margin-bottom:1rem;}
+.error-title{font-family:'Barlow Condensed',sans-serif;font-size:1.8rem;font-weight:700;color:var(--navy);margin-bottom:.5rem;}
+.error-text{color:var(--gris);font-size:.9rem;max-width:400px;}
+.chat-container{background:var(--white);border:1px solid var(--border);border-radius:10px;display:flex;flex-direction:column;height:600px;max-height:70vh;}
+.chat-header{padding:1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.5rem;background:linear-gradient(135deg,var(--azul),var(--navy));}
+.chat-header-icon{width:36px;height:36px;background:var(--dorado);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.chat-header-text{flex:1;color:var(--blanco);}
+.chat-header-title{font-weight:600;font-size:.9rem;}
+.chat-header-status{font-size:.7rem;color:var(--gris);}
+.chat-messages{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.8rem;}
+.chat-message{display:flex;gap:.7rem;align-items:flex-start;animation:fadeIn .3s;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.chat-avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;}
+.chat-avatar.bot{background:var(--azul);color:var(--blanco);}
+.chat-avatar.admin{background:var(--navy);color:var(--dorado);}
+.chat-avatar.user{background:var(--dorado);color:var(--navy);}
+.chat-bubble{max-width:70%;padding:.7rem 1rem;border-radius:12px;font-size:.85rem;line-height:1.5;}
+.chat-bubble.bot{background:var(--bg);color:#1A1A2E;}
+.chat-bubble.admin{background:var(--navy);color:var(--blanco);}
+.chat-bubble.user{background:var(--azul);color:var(--blanco);margin-left:auto;}
+.chat-message.user{flex-direction:row-reverse;}
+.chat-input-area{padding:1rem;border-top:1px solid var(--border);display:flex;gap:.5rem;}
+.chat-input{flex:1;padding:.7rem 1rem;border:1px solid var(--border);border-radius:8px;font-size:.85rem;font-family:'DM Sans',sans-serif;}
+.chat-input:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px rgba(26,68,128,0.1);}
+.chat-send{padding:.7rem 1.5rem;background:var(--azul);color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:500;font-size:.85rem;transition:all .2s;}
+.chat-send:hover{background:#1D5499;}
+.chat-send:disabled{background:var(--gris);cursor:not-allowed;}
+.typing-indicator{display:flex;gap:4px;padding:.5rem;}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--gris);animation:typing 1.4s infinite;}
+.typing-dot:nth-child(2){animation-delay:.2s;}
+.typing-dot:nth-child(3){animation-delay:.4s;}
+@keyframes typing{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.suggestions{display:flex;gap:.5rem;flex-wrap:wrap;padding:.5rem 0;}
+.suggestion-chip{padding:.4rem .8rem;background:var(--bg);border:1px solid var(--border);border-radius:16px;font-size:.75rem;cursor:pointer;transition:all .2s;}
+.suggestion-chip:hover{background:var(--azul-c);border-color:var(--azul);}
+.report-preview{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-top:.5rem;}
+.report-title{font-weight:600;margin-bottom:.5rem;color:var(--navy);}
+.report-content{font-size:.8rem;line-height:1.6;color:#444;}
+.btn-download-report{padding:.5rem 1rem;background:var(--verde);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:.75rem;margin-top:.5rem;}
+.btn-download-report:hover{background:#156B43;}
+.visit-item{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:.8rem;display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center;}
+.visit-date{background:var(--azul);color:#fff;padding:.8rem;border-radius:8px;text-align:center;min-width:70px;}
+.visit-date-day{font-size:1.5rem;font-weight:700;line-height:1;}
+.visit-date-month{font-size:.7rem;text-transform:uppercase;margin-top:2px;}
+.visit-info{flex:1;}
+.visit-motivo{font-weight:600;color:var(--navy);margin-bottom:.3rem;}
+.visit-time{font-size:.8rem;color:var(--gris);}
+.badge-new{background:#EF4444;color:#fff;font-size:.65rem;padding:2px 6px;border-radius:10px;font-weight:600;position:absolute;top:5px;right:5px;}
+.tab-selector{display:flex;gap:.5rem;margin-bottom:1rem;border-bottom:2px solid var(--border);}
+.tab-btn{padding:.7rem 1.5rem;background:transparent;border:none;font-size:.85rem;font-weight:500;color:var(--gris);cursor:pointer;font-family:'DM Sans',sans-serif;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s;}
+.tab-btn.active{color:var(--azul);border-bottom-color:var(--azul);}
+.tab-content-section{display:none;}
+.tab-content-section.active{display:block;}
+</style>
+</head>
+<body>
+
+<!-- ERROR SCREEN -->
+<div class="error-screen" id="errorScreen">
+  <div class="error-icon">🔒</div>
+  <div class="error-title">Acceso no autorizado</div>
+  <div class="error-text">Este link no es válido o ha expirado. Por favor contacta a tu consultor SST.</div>
+</div>
+
+<!-- MAIN APP -->
+<div class="layout" id="mainApp" style="display:none;">
+  <div class="topbar">
+    <div class="brand">MinSafe<span>SST</span></div>
+    <div class="top-info" id="top-emp">Panel SG-SST</div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div style="font-size:.75rem;color:var(--gris);text-align:right;">
+        <div id="top-nom" style="color:var(--blanco);font-weight:500;">—</div>
+        <div style="font-size:.68rem;">Responsable SST</div>
+      </div>
+      <div class="avatar" id="top-ini">—</div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="nav-sec">Menú principal</div>
+    <div class="nav-item active" onclick="sw('dash')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="sw('docs')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+      Documentos
+    </div>
+    <div class="nav-item" onclick="sw('visitas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Mis Visitas
+      <span id="badgeVisitas"></span>
+    </div>
+    <div class="nav-item" onclick="sw('comunicacion')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Comunicación
+      <span id="badgeMensajes"></span>
+    </div>
+    <div class="nav-sec">Información</div>
+    <div class="nav-item" onclick="sw('cfg')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Mi empresa
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- DASHBOARD -->
+    <div class="panel active" id="dash">
+      <div class="page-title">Dashboard General</div>
+      <div class="page-sub" id="dash-sub">Actualizado hoy</div>
+      <div class="metrics" id="dash-metrics"></div>
+      <div class="card">
+        <div class="card-h"><div class="card-t">Información importante</div></div>
+        <div style="padding:1rem;" id="notifs"></div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTOS -->
+    <div class="panel" id="docs">
+      <div class="page-title">Documentos del SG-SST</div>
+      <div class="page-sub">Archivos y registros del sistema</div>
+      <div class="card">
+        <div class="card-h"><div class="card-t">Documentos disponibles</div></div>
+        <div id="docs-list"></div>
+      </div>
+    </div>
+
+    <!-- VISITAS -->
+    <div class="panel" id="visitas">
+      <div class="page-title">Mis Visitas Programadas</div>
+      <div class="page-sub">Calendario de visitas del consultor SST</div>
+      <div class="card">
+        <div class="card-h"><div class="card-t">Próximas visitas</div></div>
+        <div style="padding:1rem;" id="visitas-list"></div>
+      </div>
+    </div>
+
+    <!-- COMUNICACIÓN -->
+    <div class="panel" id="comunicacion">
+      <div class="page-title">Comunicación</div>
+      <div class="page-sub">Chat con tu consultor y asistente IA</div>
+      
+      <div class="tab-selector">
+        <button class="tab-btn active" onclick="cambiarTabCom('chatAdmin')">💬 Consultor SST</button>
+        <button class="tab-btn" onclick="cambiarTabCom('chatIA')">🤖 Asistente IA</button>
+      </div>
+
+      <!-- CHAT CON ADMIN -->
+      <div class="tab-content-section active" id="chatAdmin">
+        <div class="chat-container">
+          <div class="chat-header">
+            <div class="chat-header-icon">👤</div>
+            <div class="chat-header-text">
+              <div class="chat-header-title">Consultor MinSafeSST</div>
+              <div class="chat-header-status">Escribe tus dudas o consultas</div>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chatAdminMessages"></div>
+
+          <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatAdminInput" placeholder="Escribe un mensaje..." onkeypress="if(event.key==='Enter')enviarMensajeAdmin()">
+            <button class="chat-send" onclick="enviarMensajeAdmin()">Enviar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHATBOT IA -->
+      <div class="tab-content-section" id="chatIA">
+        <div class="chat-container">
+          <div class="chat-header">
+            <div class="chat-header-icon">🤖</div>
+            <div class="chat-header-text">
+              <div class="chat-header-title">Asistente IA de Seguridad</div>
+              <div class="chat-header-status">🟢 En línea</div>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chatIAMessages">
+            <div class="chat-message bot">
+              <div class="chat-avatar bot">AI</div>
+              <div class="chat-bubble bot">
+                ¡Hola! 👋 Soy tu asistente de Seguridad y Salud en el Trabajo. Puedo ayudarte con:<br><br>
+                • Responder preguntas sobre tu SG-SST<br>
+                • Generar informes personalizados<br>
+                • Analizar tus indicadores<br>
+                • Dar recomendaciones de mejora<br><br>
+                ¿En qué puedo ayudarte hoy?
+                <div class="suggestions">
+                  <div class="suggestion-chip" onclick="enviarSugerenciaIA('¿Cómo vamos con los accidentes este año?')">📊 Estado de accidentes</div>
+                  <div class="suggestion-chip" onclick="enviarSugerenciaIA('Genera un informe de mi SG-SST')">📄 Generar informe</div>
+                  <div class="suggestion-chip" onclick="enviarSugerenciaIA('¿Qué documentos tengo disponibles?')">📁 Mis documentos</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatIAInput" placeholder="Escribe tu pregunta..." onkeypress="if(event.key==='Enter')enviarMensajeIA()">
+            <button class="chat-send" onclick="enviarMensajeIA()" id="btnSendIA">Enviar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIGURACIÓN -->
+    <div class="panel" id="cfg">
+      <div class="page-title">Información de la Empresa</div>
+      <div class="page-sub">Datos generales del SG-SST</div>
+      <div class="card">
+        <div class="card-h"><div class="card-t">Datos de la empresa</div></div>
+        <div style="padding:1.2rem;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.2rem;">
+            <div><div style="font-size:.7rem;color:var(--gris);margin-bottom:3px;">RAZÓN SOCIAL</div><div style="font-size:.85rem;font-weight:500;" id="c-emp"></div></div>
+            <div><div style="font-size:.7rem;color:var(--gris);margin-bottom:3px;">PLAN ACTUAL</div><div style="font-size:.85rem;font-weight:500;" id="c-plan"></div></div>
+            <div><div style="font-size:.7rem;color:var(--gris);margin-bottom:3px;">TRABAJADORES</div><div style="font-size:.85rem;font-weight:500;" id="c-trab"></div></div>
+            <div><div style="font-size:.7rem;color:var(--gris);margin-bottom:3px;">MUNICIPIO</div><div style="font-size:.85rem;font-weight:500;" id="c-mun"></div></div>
+            <div><div style="font-size:.7rem;color:var(--gris);margin-bottom:3px;">CONSULTOR</div><div style="font-size:.85rem;font-weight:500;" id="c-con"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// CONFIGURACIÓN
+// ══════════════════════════════════════════════════════════════
+let CFG = {
+  empresa: 'Cargando...',
+  plan: 'Cargando...',
+  nTrab: 0,
+  municipio: '',
+  consultor: 'MinSafeSST Consultoría',
+  responsable: '',
+  iniciales: ''
+};
+
+let documentos = [];
+let datosCliente = null;
+let clienteId = null;
+let visitasCliente = [];
+let mensajesData = JSON.parse(localStorage.getItem('minsafesst_mensajes') || '[]');
+
+// Obtener ID del cliente desde la URL
+const urlParams = new URLSearchParams(window.location.search);
+clienteId = urlParams.get('id');
+
+if (!clienteId) {
+  mostrarError();
+} else {
+  cargarDatosCliente(clienteId);
+}
+
+async function cargarDatosCliente(id) {
+  try {
+    const clientes = JSON.parse(localStorage.getItem('minsafesst_clientes') || '[]');
+    datosCliente = clientes.find(c => c.id === id);
+    
+    if (!datosCliente) {
+      mostrarError();
+      return;
+    }
+
+    CFG = {
+      empresa: datosCliente.empresa || 'Mi Empresa',
+      plan: datosCliente.plan || 'Plan Básico',
+      nTrab: datosCliente.nTrab || 10,
+      municipio: datosCliente.municipio || 'Bogotá',
+      consultor: 'MinSafeSST Consultoría',
+      responsable: datosCliente.responsable || 'Responsable SST',
+      iniciales: (datosCliente.responsable || 'RS').split(' ').map(n => n[0]).join('').substr(0,2).toUpperCase()
+    };
+
+    documentos = datosCliente.documentos || [];
+    
+    const visitasData = JSON.parse(localStorage.getItem('minsafesst_visitas') || '[]');
+    visitasCliente = visitasData.filter(v => v.clienteId === id);
+
+    document.getElementById('errorScreen').classList.remove('show');
+    document.getElementById('mainApp').style.display = 'grid';
+
+    rdCfg();
+    rdDash();
+    rdDocs();
+    rdVisitas();
+    rdChatAdmin();
+    actualizarBadges();
+
+  } catch (error) {
+    console.error('Error cargando datos:', error);
+    mostrarError();
+  }
+}
+
+function mostrarError() {
+  document.getElementById('errorScreen').classList.add('show');
+  document.getElementById('mainApp').style.display = 'none';
+}
+
+function actualizarBadges() {
+  const proximasVisitas = visitasCliente.filter(v => new Date(v.fecha) >= new Date()).length;
+  const mensajesSinLeer = mensajesData.filter(m => m.clienteId === clienteId && !m.leido && m.de === 'admin').length;
+  
+  const badgeVisitas = document.getElementById('badgeVisitas');
+  if (proximasVisitas > 0) {
+    badgeVisitas.innerHTML = `<span class="badge-new">${proximasVisitas}</span>`;
+  } else {
+    badgeVisitas.innerHTML = '';
+  }
+  
+  const badgeMensajes = document.getElementById('badgeMensajes');
+  if (mensajesSinLeer > 0) {
+    badgeMensajes.innerHTML = `<span class="badge-new">${mensajesSinLeer}</span>`;
+  } else {
+    badgeMensajes.innerHTML = '';
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// NAVEGACIÓN
+// ══════════════════════════════════════════════════════════════
+function sw(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.closest('.nav-item').classList.add('active');
+  
+  if (id === 'comunicacion') {
+    rdChatAdmin();
+    marcarMensajesLeidos();
+  }
+}
+
+function cambiarTabCom(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content-section').forEach(tc => tc.classList.remove('active'));
+  
+  event.target.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+  
+  if (tabId === 'chatAdmin') {
+    rdChatAdmin();
+    marcarMensajesLeidos();
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDERIZADO
+// ══════════════════════════════════════════════════════════════
+function rdCfg(){
+  document.getElementById('c-emp').textContent=CFG.empresa;
+  document.getElementById('c-plan').textContent=CFG.plan;
+  document.getElementById('c-trab').textContent=CFG.nTrab+' trabajadores';
+  document.getElementById('c-mun').textContent=CFG.municipio;
+  document.getElementById('c-con').textContent=CFG.consultor;
+  document.getElementById('top-emp').innerHTML='Panel SG-SST · <strong>'+CFG.empresa+'</strong>';
+  document.getElementById('top-nom').textContent=CFG.responsable;
+  document.getElementById('top-ini').textContent=CFG.iniciales;
+}
+
+function rdDash(){
+  document.getElementById('dash-sub').textContent=CFG.empresa+' · '+CFG.municipio+' · Actualizado hoy';
+  
+  const acc = datosCliente.accidentes || 0;
+  const cap = datosCliente.capacitaciones || 0;
+  const ins = datosCliente.inspecciones || 0;
+  
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="metric ${acc===0?'v':'d'}"><div class="metric-val">${acc}</div><div class="metric-lbl">Accidentes este año</div></div>
+    <div class="metric v"><div class="metric-val">${cap}</div><div class="metric-lbl">Capacitaciones OK</div></div>
+    <div class="metric a"><div class="metric-val">${ins}</div><div class="metric-lbl">Inspecciones realizadas</div></div>
+    <div class="metric a"><div class="metric-val">${CFG.nTrab}</div><div class="metric-lbl">Trabajadores</div></div>`;
+  
+  const proximaVisita = visitasCliente.length > 0 ? visitasCliente.find(v => new Date(v.fecha) >= new Date()) : null;
+  
+  document.getElementById('notifs').innerHTML=`
+    <div class="notif inf"><div class="notif-dot"></div><div class="notif-txt"><strong>Próxima visita:</strong> ${proximaVisita ? new Date(proximaVisita.fecha + 'T00:00:00').toLocaleDateString('es-CO') : 'Sin programar'}</div></div>
+    <div class="notif inf"><div class="notif-dot"></div><div class="notif-txt"><strong>Consultor:</strong> MinSafeSST Consultoría</div></div>
+    <div class="notif ok"><div class="notif-dot"></div><div class="notif-txt">💬 <strong>Nuevo:</strong> Comunícate con tu consultor o usa el Asistente IA</div></div>`;
+}
+
+function rdDocs(){
+  if (documentos.length === 0) {
+    document.getElementById('docs-list').innerHTML = '<div style="padding:2rem;text-align:center;color:var(--gris);">No hay documentos disponibles</div>';
+    return;
+  }
+  
+  document.getElementById('docs-list').innerHTML = documentos.map(d => {
+    const ic = {pdf:'PDF',word:'DOC',excel:'XLS',img:'IMG'}[d.tipo] || 'DOC';
+    return `<div class="doc-item">
+      <div class="doc-icon ${d.tipo}">${ic}</div>
+      <div class="doc-name">${d.nombre}</div>
+      <a href="${d.url}" target="_blank" class="btn-ver">Ver documento</a>
+    </div>`;
+  }).join('');
+}
+
+function rdVisitas() {
+  const proximasVisitas = visitasCliente.filter(v => new Date(v.fecha) >= new Date()).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+  const lista = document.getElementById('visitas-list');
+  
+  if (proximasVisitas.length === 0) {
+    lista.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--gris);">No tienes visitas programadas</div>';
+    return;
+  }
+  
+  lista.innerHTML = proximasVisitas.map(visita => {
+    const fecha = new Date(visita.fecha + 'T00:00:00');
+    const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    
+    return `
+      <div class="visit-item">
+        <div class="visit-date">
+          <div class="visit-date-day">${fecha.getDate()}</div>
+          <div class="visit-date-month">${meses[fecha.getMonth()]}</div>
+        </div>
+        <div class="visit-info">
+          <div class="visit-motivo">${visita.motivo || 'Visita programada'}</div>
+          <div class="visit-time">🕐 ${visita.hora}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// CHAT CON ADMIN
+// ══════════════════════════════════════════════════════════════
+function rdChatAdmin() {
+  const mensajesCliente = mensajesData.filter(m => m.clienteId === clienteId).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+  const chatMessages = document.getElementById('chatAdminMessages');
+  
+  if (mensajesCliente.length === 0) {
+    chatMessages.innerHTML = `
+      <div style="text-align:center;padding:3rem;color:var(--gris);">
+        <div style="font-size:3rem;margin-bottom:1rem;">💬</div>
+        <div>No hay mensajes aún</div>
+        <div style="font-size:.85rem;margin-top:.5rem;">Escribe tu primer mensaje a tu consultor</div>
+      </div>`;
+    return;
+  }
+  
+  chatMessages.innerHTML = mensajesCliente.map(m => `
+    <div class="chat-message ${m.de === 'cliente' ? 'user' : 'admin'}">
+      <div class="chat-avatar ${m.de === 'cliente' ? 'user' : 'admin'}">${m.de === 'cliente' ? CFG.iniciales : 'AD'}</div>
+      <div class="chat-bubble ${m.de === 'cliente' ? 'user' : 'admin'}">${m.texto}</div>
+    </div>`).join('');
+  
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function enviarMensajeAdmin() {
+  const input = document.getElementById('chatAdminInput');
+  const texto = input.value.trim();
+  
+  if (!texto) return;
+  
+  const mensaje = {
+    id: Math.random().toString(36).substr(2, 9),
+    clienteId: clienteId,
+    de: 'cliente',
+    texto: texto,
+    fecha: new Date().toISOString(),
+    leido: false
+  };
+  
+  mensajesData.push(mensaje);
+  localStorage.setItem('minsafesst_mensajes', JSON.stringify(mensajesData));
+  input.value = '';
+  rdChatAdmin();
+}
+
+function marcarMensajesLeidos() {
+  mensajesData.filter(m => m.clienteId === clienteId && m.de === 'admin').forEach(m => m.leido = true);
+  localStorage.setItem('minsafesst_mensajes', JSON.stringify(mensajesData));
+  actualizarBadges();
+}
+
+// ══════════════════════════════════════════════════════════════
+// CHATBOT CON IA
+// ══════════════════════════════════════════════════════════════
+function agregarMensajeIA(texto, esUsuario = false) {
+  const chatMessages = document.getElementById('chatIAMessages');
+  const msgDiv = document.createElement('div');
+  msgDiv.className = `chat-message ${esUsuario ? 'user' : 'bot'}`;
+  
+  const avatar = document.createElement('div');
+  avatar.className = `chat-avatar ${esUsuario ? 'user' : 'bot'}`;
+  avatar.textContent = esUsuario ? CFG.iniciales : 'AI';
+  
+  const bubble = document.createElement('div');
+  bubble.className = `chat-bubble ${esUsuario ? 'user' : 'bot'}`;
+  bubble.innerHTML = texto;
+  
+  msgDiv.appendChild(avatar);
+  msgDiv.appendChild(bubble);
+  chatMessages.appendChild(msgDiv);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function mostrarTypingIA() {
+  const chatMessages = document.getElementById('chatIAMessages');
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'chat-message bot';
+  typingDiv.id = 'typing-indicator';
+  typingDiv.innerHTML = `
+    <div class="chat-avatar bot">AI</div>
+    <div class="chat-bubble bot">
+      <div class="typing-indicator">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>`;
+  chatMessages.appendChild(typingDiv);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function ocultarTypingIA() {
+  const typing = document.getElementById('typing-indicator');
+  if (typing) typing.remove();
+}
+
+function enviarSugerenciaIA(texto) {
+  document.getElementById('chatIAInput').value = texto;
+  enviarMensajeIA();
+}
+
+async function enviarMensajeIA() {
+  const input = document.getElementById('chatIAInput');
+  const mensaje = input.value.trim();
+  
+  if (!mensaje) return;
+  
+  agregarMensajeIA(mensaje, true);
+  input.value = '';
+  
+  const btnSend = document.getElementById('btnSendIA');
+  btnSend.disabled = true;
+  mostrarTypingIA();
+  
+  try {
+    const contexto = `Eres un asistente experto en Sistemas de Gestión de Seguridad y Salud en el Trabajo (SG-SST) en Colombia.
+
+Información del cliente:
+- Empresa: ${CFG.empresa}
+- Municipio: ${CFG.municipio}
+- Trabajadores: ${CFG.nTrab}
+- Accidentes este año: ${datosCliente.accidentes || 0}
+- Capacitaciones completadas: ${datosCliente.capacitaciones || 0}
+- Inspecciones realizadas: ${datosCliente.inspecciones || 0}
+- Documentos disponibles: ${documentos.map(d => d.nombre).join(', ') || 'Ninguno'}
+
+Responde de manera profesional, concisa y útil. Si te piden generar un informe, crea uno estructurado con los datos disponibles.`;
+
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [
+          { role: "user", content: contexto + "\n\nPregunta del usuario: " + mensaje }
+        ],
+      })
+    });
+
+    const data = await response.json();
+    ocultarTypingIA();
+    
+    if (data.content && data.content[0]) {
+      let respuesta = data.content[0].text;
+      
+      if (mensaje.toLowerCase().includes('informe') || mensaje.toLowerCase().includes('reporte')) {
+        respuesta += `<div class="report-preview">
+          <div class="report-title">📄 Informe generado</div>
+          <div class="report-content">El informe ha sido generado exitosamente con los datos actuales de tu SG-SST.</div>
+          <button class="btn-download-report" onclick="descargarInforme()">📥 Descargar informe</button>
+        </div>`;
+      }
+      
+      agregarMensajeIA(respuesta);
+    } else {
+      agregarMensajeIA('Lo siento, hubo un error al procesar tu pregunta. Por favor intenta de nuevo.');
+    }
+    
+  } catch (error) {
+    console.error('Error en chatbot:', error);
+    ocultarTypingIA();
+    agregarMensajeIA('❌ Error de conexión. Verifica tu conexión a internet e intenta nuevamente.');
+  } finally {
+    btnSend.disabled = false;
+  }
+}
+
+function descargarInforme() {
+  const fecha = new Date().toLocaleDateString('es-CO');
+  const contenido = `
+INFORME SG-SST
+${CFG.empresa}
+Fecha: ${fecha}
+
+═══════════════════════════════════════════
+
+DATOS GENERALES
+- Municipio: ${CFG.municipio}
+- Número de trabajadores: ${CFG.nTrab}
+- Plan actual: ${CFG.plan}
+
+INDICADORES PRINCIPALES
+- Accidentes de trabajo este año: ${datosCliente.accidentes || 0}
+- Capacitaciones completadas: ${datosCliente.capacitaciones || 0}
+- Inspecciones realizadas: ${datosCliente.inspecciones || 0}
+
+DOCUMENTACIÓN
+${documentos.map((d, i) => `${i + 1}. ${d.nombre}`).join('\n') || 'Sin documentos registrados'}
+
+PRÓXIMAS VISITAS
+${visitasCliente.filter(v => new Date(v.fecha) >= new Date()).map(v => `- ${v.fecha} a las ${v.hora}: ${v.motivo || 'Visita'}`).join('\n') || 'Sin visitas programadas'}
+
+═══════════════════════════════════════════
+Generado por MinSafeSST - ${fecha}
+  `.trim();
+
+  const blob = new Blob([contenido], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Informe_SGSST_${CFG.empresa.replace(/\s+/g, '_')}_${fecha.replace(/\//g, '-')}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  
+  agregarMensajeIA('✅ Informe descargado exitosamente.');
+}
+</script>
+
+</body>
+</html>

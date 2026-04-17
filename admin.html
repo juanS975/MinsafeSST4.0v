@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MinSafeSST Admin · Panel de Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B1628;--azul:#1A4480;--dorado:#E8A020;--doradom:#C88A10;--blanco:#F4F6FA;--gris:#8A96A8;--verde:#1D7A4E;--verde-c:#D6F0E0;--ambar:#FFF3CC;--naranj:#FFE0B2;--rojo-c:#FFCCCC;--azul-c:#DDEEFF;--bg:#F0F2F5;--border:#E2E6ED;--white:#ffffff;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-family:'DM Sans',sans-serif;background:var(--bg);color:#1A1A2E;font-size:14px;}
+body{min-height:100vh;}
+.login-container{background:var(--white);border:1px solid var(--border);border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.08);max-width:420px;width:90%;padding:2.5rem;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);}
+.logo{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:700;color:var(--navy);text-align:center;margin-bottom:.5rem;}
+.logo span{color:var(--dorado);}
+.subtitle{text-align:center;font-size:.85rem;color:var(--gris);margin-bottom:2rem;}
+.form-group{margin-bottom:1.2rem;}
+.label{display:block;font-size:.8rem;font-weight:500;color:var(--navy);margin-bottom:.4rem;}
+.input,.textarea,.select{width:100%;padding:.7rem 1rem;border:1px solid var(--border);border-radius:8px;font-size:.85rem;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.input:focus,.textarea:focus,.select:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px rgba(26,68,128,0.1);}
+.textarea{resize:vertical;min-height:80px;}
+.btn{width:100%;padding:.85rem;border:none;border-radius:8px;background:var(--azul);color:#fff;font-size:.9rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.btn:hover{background:#1D5499;}
+.btn:disabled{background:var(--gris);cursor:not-allowed;}
+.error{background:#FEE2E2;border:1px solid #FECACA;color:#991B1B;padding:.7rem;border-radius:6px;font-size:.8rem;margin-bottom:1rem;display:none;}
+.error.show{display:block;}
+.dashboard{display:none;padding:1.5rem;max-width:1400px;margin:0 auto;}
+.dashboard.show{display:block;}
+.dash-header{background:var(--navy);color:var(--blanco);padding:1.2rem 1.5rem;border-radius:12px;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+.dash-title{font-family:'Barlow Condensed',sans-serif;font-size:1.8rem;font-weight:700;}
+.dash-title span{color:var(--dorado);}
+.dash-user{font-size:.85rem;color:var(--gris);}
+.dash-user strong{color:var(--blanco);}
+.btn-logout{padding:.5rem 1.2rem;border:1px solid var(--dorado);background:transparent;color:var(--dorado);border-radius:6px;cursor:pointer;font-size:.8rem;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.btn-logout:hover{background:var(--dorado);color:var(--navy);}
+.tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;border-bottom:2px solid var(--border);flex-wrap:wrap;}
+.tab{padding:.7rem 1.5rem;background:transparent;border:none;font-size:.85rem;font-weight:500;color:var(--gris);cursor:pointer;font-family:'DM Sans',sans-serif;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s;white-space:nowrap;}
+.tab.active{color:var(--azul);border-bottom-color:var(--azul);}
+.tab:hover{color:var(--azul);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin-bottom:1.2rem;}
+.card-title{font-size:1.1rem;font-weight:600;color:var(--navy);margin-bottom:1rem;}
+.clients-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;}
+.client-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.2rem;transition:all .2s;cursor:pointer;position:relative;}
+.client-card:hover{box-shadow:0 4px 12px rgba(0,0,0,0.08);border-color:var(--azul);}
+.client-name{font-size:1rem;font-weight:600;color:var(--navy);margin-bottom:.3rem;}
+.client-info{font-size:.75rem;color:var(--gris);margin-bottom:.5rem;}
+.client-status{display:inline-block;font-size:.7rem;padding:3px 10px;border-radius:12px;font-weight:500;}
+.status-active{background:var(--verde-c);color:#0D4D2A;}
+.status-inactive{background:var(--rojo-c);color:#7B0000;}
+.client-actions{display:flex;gap:.5rem;margin-top:.8rem;}
+.btn-sm{padding:.4rem .8rem;border:1px solid var(--border);background:var(--bg);color:var(--azul);border-radius:6px;font-size:.75rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;text-decoration:none;display:inline-block;}
+.btn-sm:hover{background:var(--azul);color:#fff;border-color:var(--azul);}
+.btn-sm.primary{background:var(--azul);color:#fff;border-color:var(--azul);}
+.btn-sm.danger{background:#FEE2E2;color:#991B1B;border-color:#FECACA;}
+.btn-sm.danger:hover{background:#991B1B;color:#fff;}
+.btn-sm.success{background:var(--verde);color:#fff;border-color:var(--verde);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.2rem;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--azul);}
+.stat-val{font-family:'Barlow Condensed',sans-serif;font-size:2.2rem;font-weight:700;color:var(--navy);line-height:1;}
+.stat-lbl{font-size:.75rem;color:var(--gris);margin-top:4px;}
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;overflow-y:auto;padding:2rem;}
+.modal.show{display:flex;}
+.modal-content{background:var(--white);border-radius:12px;padding:2rem;max-width:900px;width:90%;max-height:90vh;overflow-y:auto;}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.modal-title{font-size:1.3rem;font-weight:600;color:var(--navy);}
+.btn-close{background:none;border:none;font-size:1.5rem;color:var(--gris);cursor:pointer;padding:0;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:all .2s;}
+.btn-close:hover{background:var(--bg);}
+.section-title{font-size:.9rem;font-weight:600;color:var(--navy);margin:1.5rem 0 .8rem;padding-bottom:.5rem;border-bottom:2px solid var(--border);}
+.doc-list{margin-top:1rem;}
+.doc-item{display:flex;gap:.8rem;padding:.7rem;border:1px solid var(--border);border-radius:6px;margin-bottom:.5rem;align-items:center;flex-wrap:wrap;}
+.doc-item input{flex:1;border:1px solid var(--border);padding:.5rem;border-radius:4px;font-size:.8rem;min-width:150px;}
+.doc-item select{padding:.5rem;border:1px solid var(--border);border-radius:4px;font-size:.8rem;}
+.btn-add{padding:.5rem 1rem;background:var(--verde);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:.8rem;margin-top:.5rem;}
+.btn-remove{padding:.3rem .6rem;background:#FEE2E2;color:#991B1B;border:none;border-radius:4px;cursor:pointer;font-size:.75rem;}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin:1rem 0;}
+.calendar-header{background:var(--navy);color:var(--blanco);padding:.7rem;text-align:center;font-size:.75rem;font-weight:600;}
+.calendar-day{background:var(--white);padding:.8rem .5rem;min-height:80px;font-size:.75rem;position:relative;cursor:pointer;transition:all .2s;}
+.calendar-day:hover{background:var(--bg);}
+.calendar-day.other-month{opacity:.3;}
+.calendar-day.today{background:var(--azul-c);font-weight:600;}
+.calendar-day-num{font-weight:600;margin-bottom:.3rem;}
+.visit-indicator{background:var(--verde);color:#fff;font-size:.65rem;padding:2px 4px;border-radius:3px;margin-top:2px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chat-container{display:grid;grid-template-columns:250px 1fr;gap:1rem;height:600px;}
+.chat-clients{background:var(--white);border:1px solid var(--border);border-radius:10px;overflow-y:auto;}
+.chat-client-item{padding:.8rem;border-bottom:1px solid var(--border);cursor:pointer;transition:all .2s;}
+.chat-client-item:hover{background:var(--bg);}
+.chat-client-item.active{background:var(--azul-c);border-left:3px solid var(--azul);}
+.chat-client-name{font-weight:600;font-size:.85rem;color:var(--navy);}
+.chat-client-unread{background:var(--dorado);color:var(--navy);font-size:.7rem;padding:2px 6px;border-radius:10px;font-weight:600;float:right;}
+.chat-area{background:var(--white);border:1px solid var(--border);border-radius:10px;display:flex;flex-direction:column;}
+.chat-header{padding:1rem;border-bottom:1px solid var(--border);font-weight:600;}
+.chat-messages{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.8rem;}
+.chat-message{display:flex;gap:.5rem;align-items:flex-start;}
+.chat-message.admin{flex-direction:row-reverse;}
+.chat-bubble{padding:.7rem 1rem;border-radius:12px;max-width:70%;font-size:.85rem;line-height:1.5;}
+.chat-bubble.admin{background:var(--azul);color:#fff;}
+.chat-bubble.client{background:var(--bg);color:#1A1A2E;}
+.chat-time{font-size:.7rem;color:var(--gris);margin-top:2px;}
+.chat-input-area{padding:1rem;border-top:1px solid var(--border);display:flex;gap:.5rem;}
+.chat-input{flex:1;padding:.7rem;border:1px solid var(--border);border-radius:8px;font-size:.85rem;}
+.chat-send{padding:.7rem 1.5rem;background:var(--azul);color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:500;}
+.badge-new{background:#EF4444;color:#fff;font-size:.65rem;padding:2px 6px;border-radius:10px;font-weight:600;margin-left:.5rem;}
+.visits-list{margin-top:1rem;}
+.visit-item{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:.8rem;display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;}
+.visit-date{background:var(--azul);color:#fff;padding:.8rem;border-radius:8px;text-align:center;min-width:70px;}
+.visit-date-day{font-size:1.5rem;font-weight:700;line-height:1;}
+.visit-date-month{font-size:.7rem;text-transform:uppercase;margin-top:2px;}
+.visit-info{flex:1;}
+.visit-client{font-weight:600;color:var(--navy);margin-bottom:.3rem;}
+.visit-time{font-size:.8rem;color:var(--gris);}
+.visit-actions{display:flex;gap:.5rem;flex-direction:column;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-container" id="loginScreen">
+  <div class="logo">MinSafe<span>SST</span></div>
+  <div class="subtitle">Panel de Administración</div>
+  
+  <div class="error" id="errorMsg"></div>
+  
+  <form id="loginForm" onsubmit="login(event)">
+    <div class="form-group">
+      <label class="label">Usuario</label>
+      <input type="text" class="input" id="username" required autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="label">Contraseña</label>
+      <input type="password" class="input" id="password" required autocomplete="current-password">
+    </div>
+    <button type="submit" class="btn" id="btnLogin">Iniciar sesión</button>
+  </form>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">MinSafe<span>SST</span> Admin</div>
+      <div class="dash-user">Administrador: <strong id="adminName"></strong></div>
+    </div>
+    <button class="btn-logout" onclick="logout()">Cerrar sesión</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-val" id="statClientes">0</div>
+      <div class="stat-lbl">Clientes activos</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statVisitas">0</div>
+      <div class="stat-lbl">Visitas programadas</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statMensajes">0</div>
+      <div class="stat-lbl">Mensajes sin leer</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('clientes')">Clientes</button>
+    <button class="tab" onclick="switchTab('calendario')">📅 Calendario</button>
+    <button class="tab" onclick="switchTab('mensajes')">💬 Mensajes <span id="badgeMensajes"></span></button>
+    <button class="tab" onclick="switchTab('visitas')">🗓️ Visitas</button>
+  </div>
+
+  <!-- TAB CLIENTES -->
+  <div class="tab-content active" id="tabClientes">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <div class="card-title">Mis clientes</div>
+        <button class="btn-sm primary" onclick="showModal('modalNuevoCliente')">+ Nuevo cliente</button>
+      </div>
+      <div class="clients-grid" id="clientsGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB CALENDARIO -->
+  <div class="tab-content" id="tabCalendario">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <div class="card-title" id="mesActual">Calendario</div>
+        <div style="display:flex;gap:.5rem;">
+          <button class="btn-sm" onclick="cambiarMes(-1)">← Anterior</button>
+          <button class="btn-sm" onclick="mesHoy()">Hoy</button>
+          <button class="btn-sm" onclick="cambiarMes(1)">Siguiente →</button>
+        </div>
+      </div>
+      <div id="calendarioContainer"></div>
+    </div>
+  </div>
+
+  <!-- TAB MENSAJES -->
+  <div class="tab-content" id="tabMensajes">
+    <div class="card">
+      <div class="card-title">Mensajes con clientes</div>
+      <div class="chat-container">
+        <div class="chat-clients" id="chatClientsList"></div>
+        <div class="chat-area">
+          <div class="chat-header" id="chatClienteNombre">Selecciona un cliente</div>
+          <div class="chat-messages" id="chatMessages"></div>
+          <div class="chat-input-area" id="chatInputArea" style="display:none;">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Escribe un mensaje...">
+            <button class="chat-send" onclick="enviarMensaje()">Enviar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB VISITAS -->
+  <div class="tab-content" id="tabVisitas">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <div class="card-title">Próximas visitas</div>
+        <button class="btn-sm primary" onclick="showModal('modalNuevaVisita')">+ Agendar visita</button>
+      </div>
+      <div class="visits-list" id="visitsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVO/EDITAR CLIENTE -->
+<div class="modal" id="modalNuevoCliente">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitulo">Nuevo cliente</div>
+      <button class="btn-close" onclick="hideModal('modalNuevoCliente')">×</button>
+    </div>
+    
+    <form onsubmit="guardarClienteCompleto(event)">
+      <div class="section-title">📋 Datos generales</div>
+      
+      <div class="form-group">
+        <label class="label">Nombre de la empresa *</label>
+        <input type="text" class="input" id="newEmpresa" required>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label class="label">Plan</label>
+          <select class="input" id="newPlan">
+            <option>Plan Básico</option>
+            <option>Plan Profesional</option>
+            <option>Plan Empresarial</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="label">Trabajadores</label>
+          <input type="number" class="input" id="newTrab" value="10">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="label">Municipio</label>
+          <input type="text" class="input" id="newMun" placeholder="Ej: Bogotá">
+        </div>
+        <div class="form-group">
+          <label class="label">Responsable SST</label>
+          <input type="text" class="input" id="newResp" placeholder="Nombre del responsable">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="label">Email del cliente</label>
+        <input type="email" class="input" id="newEmail" placeholder="cliente@empresa.com">
+      </div>
+
+      <div class="section-title">📁 Documentos (Google Drive / OneDrive)</div>
+      
+      <div id="docsContainer">
+        <div class="doc-item">
+          <input type="text" placeholder="Nombre del documento" class="doc-nombre">
+          <select class="doc-tipo">
+            <option value="pdf">PDF</option>
+            <option value="word">Word</option>
+            <option value="excel">Excel</option>
+            <option value="img">Imagen</option>
+          </select>
+          <input type="url" placeholder="Link de Drive/OneDrive" class="doc-url">
+          <button type="button" class="btn-remove" onclick="eliminarDoc(this)">✕</button>
+        </div>
+      </div>
+      <button type="button" class="btn-add" onclick="agregarDoc()">+ Agregar documento</button>
+
+      <div class="section-title">📊 Datos del dashboard (opcional)</div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label class="label">Accidentes este año</label>
+          <input type="number" class="input" id="newAccidentes" value="0">
+        </div>
+        <div class="form-group">
+          <label class="label">Capacitaciones completadas</label>
+          <input type="number" class="input" id="newCapacitaciones" value="0">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="label">Inspecciones realizadas</label>
+        <input type="number" class="input" id="newInspecciones" value="0">
+      </div>
+
+      <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:2rem;">
+        <button type="button" class="btn-sm" onclick="hideModal('modalNuevoCliente')">Cancelar</button>
+        <button type="submit" class="btn-sm primary" id="btnGuardarCliente">Crear cliente</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL NUEVA VISITA -->
+<div class="modal" id="modalNuevaVisita">
+  <div class="modal-content" style="max-width:500px;">
+    <div class="modal-header">
+      <div class="modal-title">Agendar visita</div>
+      <button class="btn-close" onclick="hideModal('modalNuevaVisita')">×</button>
+    </div>
+    
+    <form onsubmit="guardarVisita(event)">
+      <div class="form-group">
+        <label class="label">Cliente *</label>
+        <select class="input" id="visitaCliente" required></select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="label">Fecha *</label>
+          <input type="date" class="input" id="visitaFecha" required>
+        </div>
+        <div class="form-group">
+          <label class="label">Hora *</label>
+          <input type="time" class="input" id="visitaHora" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="label">Motivo</label>
+        <textarea class="textarea" id="visitaMotivo" placeholder="Ej: Inspección trimestral"></textarea>
+      </div>
+
+      <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:1.5rem;">
+        <button type="button" class="btn-sm" onclick="hideModal('modalNuevaVisita')">Cancelar</button>
+        <button type="submit" class="btn-sm primary">Agendar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// CONFIGURACIÓN
+// ══════════════════════════════════════════════════════════════
+let currentUser = null;
+let clientesData = JSON.parse(localStorage.getItem('minsafesst_clientes') || '[]');
+let visitasData = JSON.parse(localStorage.getItem('minsafesst_visitas') || '[]');
+let mensajesData = JSON.parse(localStorage.getItem('minsafesst_mensajes') || '[]');
+let clienteEditando = null;
+let clienteChatActivo = null;
+let calendarioFecha = new Date();
+
+const DEMO_USER = { username: 'admin', password: 'admin123', nombre: 'Administrador' };
+
+// ══════════════════════════════════════════════════════════════
+// AUTENTICACIÓN
+// ══════════════════════════════════════════════════════════════
+async function login(e) {
+  e.preventDefault();
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  const errorMsg = document.getElementById('errorMsg');
+  const btnLogin = document.getElementById('btnLogin');
+
+  errorMsg.classList.remove('show');
+  btnLogin.disabled = true;
+  btnLogin.textContent = 'Verificando...';
+
+  try {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    if (username === DEMO_USER.username && password === DEMO_USER.password) {
+      currentUser = { nombre: DEMO_USER.nombre };
+    } else {
+      throw new Error('Usuario o contraseña incorrectos');
+    }
+
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboard').classList.add('show');
+    document.getElementById('adminName').textContent = currentUser.nombre;
+    cargarDashboard();
+  } catch (error) {
+    errorMsg.textContent = error.message;
+    errorMsg.classList.add('show');
+  } finally {
+    btnLogin.disabled = false;
+    btnLogin.textContent = 'Iniciar sesión';
+  }
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('dashboard').classList.remove('show');
+  document.getElementById('loginScreen').style.display = 'block';
+  document.getElementById('loginForm').reset();
+}
+
+// ══════════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════════
+function cargarDashboard() {
+  actualizarStats();
+  renderizarClientes();
+  renderizarCalendario();
+  renderizarChatClientes();
+  renderizarVisitas();
+}
+
+function actualizarStats() {
+  const activos = clientesData.filter(c => c.estado === 'active').length;
+  const proximasVisitas = visitasData.filter(v => new Date(v.fecha) >= new Date()).length;
+  const mensajesSinLeer = mensajesData.filter(m => !m.leido && m.de === 'cliente').length;
+  
+  document.getElementById('statClientes').textContent = activos;
+  document.getElementById('statVisitas').textContent = proximasVisitas;
+  document.getElementById('statMensajes').textContent = mensajesSinLeer;
+  
+  const badge = document.getElementById('badgeMensajes');
+  if (mensajesSinLeer > 0) {
+    badge.innerHTML = `<span class="badge-new">${mensajesSinLeer}</span>`;
+  } else {
+    badge.innerHTML = '';
+  }
+}
+
+function renderizarClientes() {
+  const grid = document.getElementById('clientsGrid');
+  
+  if (clientesData.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--gris);">
+        <div style="font-size:3rem;margin-bottom:1rem;">📋</div>
+        <div style="font-size:.9rem;">No tienes clientes aún</div>
+        <div style="font-size:.75rem;margin-top:.5rem;">Crea tu primer cliente haciendo clic en "+ Nuevo cliente"</div>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = clientesData.map(cliente => {
+    const mensajesSinLeer = mensajesData.filter(m => m.clienteId === cliente.id && !m.leido && m.de === 'cliente').length;
+    return `
+    <div class="client-card" onclick='abrirCliente("${cliente.id}")'>
+      <div class="client-name">${cliente.empresa}</div>
+      <div class="client-info">📍 ${cliente.municipio} · ${cliente.nTrab} trabajadores</div>
+      <div class="client-info">📅 Próxima visita: ${cliente.proxVisita || 'Sin programar'}</div>
+      ${mensajesSinLeer > 0 ? `<div class="client-info">💬 ${mensajesSinLeer} mensaje${mensajesSinLeer > 1 ? 's' : ''} nuevo${mensajesSinLeer > 1 ? 's' : ''}</div>` : ''}
+      <span class="client-status ${cliente.estado === 'active' ? 'status-active' : 'status-inactive'}">
+        ${cliente.estado === 'active' ? '✓ Activo' : '○ Inactivo'}
+      </span>
+      <div class="client-actions" onclick="event.stopPropagation()">
+        <a href="${generarLinkCliente(cliente.id)}" target="_blank" class="btn-sm">Ver panel</a>
+        <button class="btn-sm primary" onclick='copiarLinkCliente("${cliente.id}")'>Copiar link</button>
+        <button class="btn-sm success" onclick='abrirChatCliente("${cliente.id}")'>💬 Chat</button>
+      </div>
+    </div>
+  `}).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// GESTIÓN DE CLIENTES
+// ══════════════════════════════════════════════════════════════
+function abrirCliente(id) {
+  clienteEditando = clientesData.find(c => c.id === id);
+  if (!clienteEditando) return;
+
+  document.getElementById('modalTitulo').textContent = 'Editar cliente: ' + clienteEditando.empresa;
+  document.getElementById('btnGuardarCliente').textContent = 'Guardar cambios';
+  
+  document.getElementById('newEmpresa').value = clienteEditando.empresa;
+  document.getElementById('newPlan').value = clienteEditando.plan;
+  document.getElementById('newTrab').value = clienteEditando.nTrab;
+  document.getElementById('newMun').value = clienteEditando.municipio;
+  document.getElementById('newResp').value = clienteEditando.responsable;
+  document.getElementById('newEmail').value = clienteEditando.email;
+  document.getElementById('newAccidentes').value = clienteEditando.accidentes || 0;
+  document.getElementById('newCapacitaciones').value = clienteEditando.capacitaciones || 0;
+  document.getElementById('newInspecciones').value = clienteEditando.inspecciones || 0;
+
+  const docsContainer = document.getElementById('docsContainer');
+  docsContainer.innerHTML = '';
+  (clienteEditando.documentos || []).forEach(doc => {
+    const docHTML = `
+      <div class="doc-item">
+        <input type="text" placeholder="Nombre del documento" class="doc-nombre" value="${doc.nombre}">
+        <select class="doc-tipo">
+          <option value="pdf" ${doc.tipo === 'pdf' ? 'selected' : ''}>PDF</option>
+          <option value="word" ${doc.tipo === 'word' ? 'selected' : ''}>Word</option>
+          <option value="excel" ${doc.tipo === 'excel' ? 'selected' : ''}>Excel</option>
+          <option value="img" ${doc.tipo === 'img' ? 'selected' : ''}>Imagen</option>
+        </select>
+        <input type="url" placeholder="Link de Drive/OneDrive" class="doc-url" value="${doc.url}">
+        <button type="button" class="btn-remove" onclick="eliminarDoc(this)">✕</button>
+      </div>`;
+    docsContainer.insertAdjacentHTML('beforeend', docHTML);
+  });
+
+  if ((clienteEditando.documentos || []).length === 0) {
+    agregarDoc();
+  }
+
+  showModal('modalNuevoCliente');
+}
+
+function guardarClienteCompleto(e) {
+  e.preventDefault();
+  
+  const docs = [];
+  document.querySelectorAll('#docsContainer .doc-item').forEach(item => {
+    const nombre = item.querySelector('.doc-nombre').value.trim();
+    const tipo = item.querySelector('.doc-tipo').value;
+    const url = item.querySelector('.doc-url').value.trim();
+    if (nombre && url) {
+      docs.push({ nombre, tipo, url });
+    }
+  });
+
+  const clienteData = {
+    id: clienteEditando ? clienteEditando.id : generarId(),
+    empresa: document.getElementById('newEmpresa').value,
+    plan: document.getElementById('newPlan').value,
+    nTrab: parseInt(document.getElementById('newTrab').value),
+    municipio: document.getElementById('newMun').value,
+    responsable: document.getElementById('newResp').value,
+    email: document.getElementById('newEmail').value,
+    estado: clienteEditando ? clienteEditando.estado : 'active',
+    documentos: docs,
+    accidentes: parseInt(document.getElementById('newAccidentes').value) || 0,
+    capacitaciones: parseInt(document.getElementById('newCapacitaciones').value) || 0,
+    inspecciones: parseInt(document.getElementById('newInspecciones').value) || 0,
+    proxVisita: clienteEditando ? clienteEditando.proxVisita : '',
+    fechaCreacion: clienteEditando ? clienteEditando.fechaCreacion : new Date().toISOString()
+  };
+
+  if (clienteEditando) {
+    const index = clientesData.findIndex(c => c.id === clienteEditando.id);
+    clientesData[index] = clienteData;
+  } else {
+    clientesData.push(clienteData);
+  }
+
+  guardarDatos();
+  renderizarClientes();
+  actualizarStats();
+  hideModal('modalNuevoCliente');
+  resetearFormulario();
+
+  if (!clienteEditando) {
+    alert(`✅ Cliente creado!\n\nLink:\n${generarLinkCliente(clienteData.id)}`);
+  }
+
+  clienteEditando = null;
+}
+
+function resetearFormulario() {
+  document.getElementById('modalTitulo').textContent = 'Nuevo cliente';
+  document.getElementById('btnGuardarCliente').textContent = 'Crear cliente';
+  document.getElementById('newEmpresa').value = '';
+  document.getElementById('newPlan').value = 'Plan Básico';
+  document.getElementById('newTrab').value = '10';
+  document.getElementById('newMun').value = '';
+  document.getElementById('newResp').value = '';
+  document.getElementById('newEmail').value = '';
+  document.getElementById('newAccidentes').value = '0';
+  document.getElementById('newCapacitaciones').value = '0';
+  document.getElementById('newInspecciones').value = '0';
+  document.getElementById('docsContainer').innerHTML = `
+    <div class="doc-item">
+      <input type="text" placeholder="Nombre del documento" class="doc-nombre">
+      <select class="doc-tipo">
+        <option value="pdf">PDF</option>
+        <option value="word">Word</option>
+        <option value="excel">Excel</option>
+        <option value="img">Imagen</option>
+      </select>
+      <input type="url" placeholder="Link de Drive/OneDrive" class="doc-url">
+      <button type="button" class="btn-remove" onclick="eliminarDoc(this)">✕</button>
+    </div>`;
+}
+
+function agregarDoc() {
+  const docsContainer = document.getElementById('docsContainer');
+  const docHTML = `
+    <div class="doc-item">
+      <input type="text" placeholder="Nombre del documento" class="doc-nombre">
+      <select class="doc-tipo">
+        <option value="pdf">PDF</option>
+        <option value="word">Word</option>
+        <option value="excel">Excel</option>
+        <option value="img">Imagen</option>
+      </select>
+      <input type="url" placeholder="Link de Drive/OneDrive" class="doc-url">
+      <button type="button" class="btn-remove" onclick="eliminarDoc(this)">✕</button>
+    </div>`;
+  docsContainer.insertAdjacentHTML('beforeend', docHTML);
+}
+
+function eliminarDoc(btn) {
+  btn.closest('.doc-item').remove();
+}
+
+// ══════════════════════════════════════════════════════════════
+// CALENDARIO
+// ══════════════════════════════════════════════════════════════
+function renderizarCalendario() {
+  const year = calendarioFecha.getFullYear();
+  const month = calendarioFecha.getMonth();
+  
+  const primerDia = new Date(year, month, 1);
+  const ultimoDia = new Date(year, month + 1, 0);
+  const primerDiaSemana = primerDia.getDay();
+  
+  const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  document.getElementById('mesActual').textContent = `${meses[month]} ${year}`;
+  
+  let html = '<div class="calendar-grid">';
+  ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'].forEach(dia => {
+    html += `<div class="calendar-header">${dia}</div>`;
+  });
+  
+  for (let i = 0; i < primerDiaSemana; i++) {
+    html += '<div class="calendar-day other-month"></div>';
+  }
+  
+  const hoy = new Date();
+  for (let dia = 1; dia <= ultimoDia.getDate(); dia++) {
+    const fecha = `${year}-${String(month + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+    const esHoy = hoy.getDate() === dia && hoy.getMonth() === month && hoy.getFullYear() === year;
+    const visitasDelDia = visitasData.filter(v => v.fecha === fecha);
+    
+    html += `<div class="calendar-day ${esHoy ? 'today' : ''}">
+      <div class="calendar-day-num">${dia}</div>
+      ${visitasDelDia.map(v => {
+        const cliente = clientesData.find(c => c.id === v.clienteId);
+        return `<div class="visit-indicator">${cliente ? cliente.empresa : 'Cliente'}</div>`;
+      }).join('')}
+    </div>`;
+  }
+  
+  html += '</div>';
+  document.getElementById('calendarioContainer').innerHTML = html;
+}
+
+function cambiarMes(dir) {
+  calendarioFecha.setMonth(calendarioFecha.getMonth() + dir);
+  renderizarCalendario();
+}
+
+function mesHoy() {
+  calendarioFecha = new Date();
+  renderizarCalendario();
+}
+
+// ══════════════════════════════════════════════════════════════
+// CHAT/MENSAJES
+// ══════════════════════════════════════════════════════════════
+function renderizarChatClientes() {
+  const lista = document.getElementById('chatClientsList');
+  if (clientesData.length === 0) {
+    lista.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--gris);font-size:.85rem;">No hay clientes</div>';
+    return;
+  }
+  
+  lista.innerHTML = clientesData.map(cliente => {
+    const mensajesSinLeer = mensajesData.filter(m => m.clienteId === cliente.id && !m.leido && m.de === 'cliente').length;
+    return `
+      <div class="chat-client-item ${clienteChatActivo === cliente.id ? 'active' : ''}" onclick='seleccionarChatCliente("${cliente.id}")'>
+        ${mensajesSinLeer > 0 ? `<span class="chat-client-unread">${mensajesSinLeer}</span>` : ''}
+        <div class="chat-client-name">${cliente.empresa}</div>
+        <div style="font-size:.75rem;color:var(--gris);">${cliente.municipio}</div>
+      </div>`;
+  }).join('');
+}
+
+function seleccionarChatCliente(clienteId) {
+  clienteChatActivo = clienteId;
+  const cliente = clientesData.find(c => c.id === clienteId);
+  
+  mensajesData.filter(m => m.clienteId === clienteId && m.de === 'cliente').forEach(m => m.leido = true);
+  guardarDatos();
+  
+  document.getElementById('chatClienteNombre').textContent = cliente.empresa;
+  document.getElementById('chatInputArea').style.display = 'flex';
+  
+  const mensajesCliente = mensajesData.filter(m => m.clienteId === clienteId).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+  
+  const chatMessages = document.getElementById('chatMessages');
+  chatMessages.innerHTML = mensajesCliente.map(m => `
+    <div class="chat-message ${m.de}">
+      <div class="chat-bubble ${m.de}">${m.texto}</div>
+    </div>`).join('');
+  
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  
+  renderizarChatClientes();
+  actualizarStats();
+}
+
+function abrirChatCliente(clienteId) {
+  switchTab('mensajes');
+  setTimeout(() => seleccionarChatCliente(clienteId), 100);
+}
+
+function enviarMensaje() {
+  const input = document.getElementById('chatInput');
+  const texto = input.value.trim();
+  
+  if (!texto || !clienteChatActivo) return;
+  
+  const mensaje = {
+    id: generarId(),
+    clienteId: clienteChatActivo,
+    de: 'admin',
+    texto: texto,
+    fecha: new Date().toISOString(),
+    leido: false
+  };
+  
+  mensajesData.push(mensaje);
+  guardarDatos();
+  input.value = '';
+  seleccionarChatCliente(clienteChatActivo);
+}
+
+// ══════════════════════════════════════════════════════════════
+// VISITAS
+// ══════════════════════════════════════════════════════════════
+function renderizarVisitas() {
+  const lista = document.getElementById('visitsList');
+  
+  const selectCliente = document.getElementById('visitaCliente');
+  selectCliente.innerHTML = '<option value="">Selecciona un cliente</option>' +
+    clientesData.map(c => `<option value="${c.id}">${c.empresa}</option>`).join('');
+  
+  const proximasVisitas = visitasData.filter(v => new Date(v.fecha) >= new Date()).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+  
+  if (proximasVisitas.length === 0) {
+    lista.innerHTML = '<div style="text-align:center;padding:3rem;color:var(--gris);">No hay visitas programadas</div>';
+    return;
+  }
+  
+  lista.innerHTML = proximasVisitas.map(visita => {
+    const cliente = clientesData.find(c => c.id === visita.clienteId);
+    const fecha = new Date(visita.fecha + 'T00:00:00');
+    const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    
+    return `
+      <div class="visit-item">
+        <div class="visit-date">
+          <div class="visit-date-day">${fecha.getDate()}</div>
+          <div class="visit-date-month">${meses[fecha.getMonth()]}</div>
+        </div>
+        <div class="visit-info">
+          <div class="visit-client">${cliente ? cliente.empresa : 'Cliente'}</div>
+          <div class="visit-time">🕐 ${visita.hora} - ${visita.motivo || 'Visita programada'}</div>
+        </div>
+        <div class="visit-actions">
+          <button class="btn-sm" onclick='editarVisita("${visita.id}")'>Editar</button>
+          <button class="btn-sm danger" onclick='eliminarVisita("${visita.id}")'>Eliminar</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function guardarVisita(e) {
+  e.preventDefault();
+  
+  const visita = {
+    id: generarId(),
+    clienteId: document.getElementById('visitaCliente').value,
+    fecha: document.getElementById('visitaFecha').value,
+    hora: document.getElementById('visitaHora').value,
+    motivo: document.getElementById('visitaMotivo').value,
+    estado: 'programada'
+  };
+  
+  visitasData.push(visita);
+  
+  const cliente = clientesData.find(c => c.id === visita.clienteId);
+  if (cliente) {
+    cliente.proxVisita = visita.fecha;
+  }
+  
+  guardarDatos();
+  renderizarVisitas();
+  renderizarCalendario();
+  renderizarClientes();
+  actualizarStats();
+  hideModal('modalNuevaVisita');
+  e.target.reset();
+}
+
+function eliminarVisita(id) {
+  if (!confirm('¿Eliminar esta visita?')) return;
+  visitasData = visitasData.filter(v => v.id !== id);
+  guardarDatos();
+  renderizarVisitas();
+  renderizarCalendario();
+  actualizarStats();
+}
+
+// ══════════════════════════════════════════════════════════════
+// UTILIDADES
+// ══════════════════════════════════════════════════════════════
+function generarId() {
+  return Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+}
+
+function generarLinkCliente(clienteId) {
+  const baseUrl = window.location.origin + window.location.pathname.replace('admin.html', '').replace('minsafesst-admin-v4-final.html', '');
+  return `${baseUrl}cliente.html?id=${clienteId}`;
+}
+
+function copiarLinkCliente(id) {
+  const link = generarLinkCliente(id);
+  navigator.clipboard.writeText(link).then(() => {
+    alert('✅ Link copiado');
+  });
+}
+
+function guardarDatos() {
+  localStorage.setItem('minsafesst_clientes', JSON.stringify(clientesData));
+  localStorage.setItem('minsafesst_visitas', JSON.stringify(visitasData));
+  localStorage.setItem('minsafesst_mensajes', JSON.stringify(mensajesData));
+}
+
+// ══════════════════════════════════════════════════════════════
+// UI
+// ══════════════════════════════════════════════════════════════
+function switchTab(tabName) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+  
+  event.target.classList.add('active');
+  document.getElementById('tab' + tabName.charAt(0).toUpperCase() + tabName.slice(1)).classList.add('active');
+  
+  if (tabName === 'calendario') renderizarCalendario();
+  if (tabName === 'mensajes') renderizarChatClientes();
+  if (tabName === 'visitas') renderizarVisitas();
+}
+
+function showModal(id) {
+  document.getElementById(id).classList.add('show');
+}
+
+function hideModal(id) {
+  document.getElementById(id).classList.remove('show');
+  if (id === 'modalNuevoCliente') {
+    resetearFormulario();
+    clienteEditando = null;
+  }
+}
+
+document.querySelectorAll('.modal').forEach(modal => {
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.classList.remove('show');
+    }
+  });
+});
+
+document.getElementById('chatInput')?.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') enviarMensaje();
+});
+</script>
+
+</body>
+</html>
